@@ -54,6 +54,7 @@ public class RunicCreative extends JavaPlugin implements PluginMessageListener,
 		instance = this;
 
 		getServer().getPluginManager().registerEvents(this, this);
+		getServer().getPluginManager().registerEvents(new RunicMenu.Guard(), this);
 
 		Bukkit.getLogger().log(Level.INFO, "RunicCreative plugin is loading..");
 
@@ -212,7 +213,7 @@ public class RunicCreative extends JavaPlugin implements PluginMessageListener,
 
 	public void showHubAstridTravelMenu(Player p) {
 
-		Inventory faithInventory = Bukkit.createInventory(null, 36,
+		Inventory faithInventory = RunicMenu.create(RunicMenu.Type.ASTRID_WARP, 36,
 				ChatColor.DARK_PURPLE + "Astrid Warp Menu");
 
 		ItemMeta meta;
