@@ -126,25 +126,27 @@ public class RunicCreative extends JavaPlugin implements PluginMessageListener,
 			return;
 		}
 
-		ByteArrayDataInput in = ByteStreams.newDataInput(message);
-		String subChannel = in.readUTF();
-		short len = in.readShort();
-		byte[] msgbytes = new byte[len];
-		in.readFully(msgbytes);
-
-		DataInputStream msgin = new DataInputStream(new ByteArrayInputStream(
-				msgbytes));
+		// 2026-12-14: the BungeeCord channel also carries replies of other shapes (GetServer, PlayerCount, ...).
+		// This handler assumed one "Forward" layout and threw EOFException on everything else (24x in 3 days).
+		// The data is not used (the old Chat relay below is disabled), so unreadable messages are just ignored.
 		try {
+			ByteArrayDataInput in = ByteStreams.newDataInput(message);
+			String subChannel = in.readUTF();
+			short len = in.readShort();
+			byte[] msgbytes = new byte[len];
+			in.readFully(msgbytes);
+
+			DataInputStream msgin = new DataInputStream(new ByteArrayInputStream(
+					msgbytes));
 			String somedata = msgin.readUTF();
 			short somenumber = msgin.readShort();
 			/*
 			 * if (subChannel.equals("Chat")) { for (Player p :
 			 * Bukkit.getOnlinePlayers()) { p.sendMessage(somedata); } }
 			 */
-		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} // Read the data in the same way you wrote it
+		} catch (IOException | IllegalStateException | IndexOutOfBoundsException | NegativeArraySizeException e) {
+			// not a message in the layout above: nothing to do
+		}
 
 	}
 
